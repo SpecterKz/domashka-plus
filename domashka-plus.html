@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Домашка Плюс</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:#D85A30; --red-l:#FAECE7;
+  --green:#1D9E75; --green-l:#E1F5EE;
+  --yellow:#F5C400; --yellow-l:#FFFBEA;
+  --blue:#378ADD; --blue-l:#E6F1FB;
+  --purple:#7F77DD; --purple-l:#EEEDFE;
+  --dark:#1A1A18; --gray:#5F5E5A; --gray-l:#F5F4F0; --gray-b:#E8E6DF;
+  --white:#fff; --radius:14px; --radius-sm:8px;
+  --shadow-lg:0 8px 32px rgba(0,0,0,0.13);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--gray-l);color:var(--dark);min-height:100vh;font-size:14px}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:230px;background:var(--dark);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto}
+.logo-area{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.logo-badge{width:42px;height:42px;background:var(--red);border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:21px;color:var(--yellow);margin-bottom:9px;font-weight:700}
+.logo-name{font-size:15px;font-weight:800;color:#fff;line-height:1.2}
+.logo-sub{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px}
+.mode-toggle{margin:14px 14px 0;display:flex;background:rgba(255,255,255,0.07);border-radius:var(--radius-sm);padding:3px}
+.mode-btn{flex:1;padding:6px;border:none;background:transparent;color:rgba(255,255,255,0.5);font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;border-radius:6px;cursor:pointer;transition:all .2s}
+.mode-btn.active{background:var(--red);color:#fff}
+.nav{padding:14px 10px;flex:1}
+.nav-section{font-size:10px;font-weight:700;color:rgba(255,255,255,0.28);letter-spacing:1px;text-transform:uppercase;padding:0 8px;margin:14px 0 5px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;color:rgba(255,255,255,0.52);font-size:12px;font-weight:700;transition:all .15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:#fff}
+.nav-item.active{background:var(--red);color:#fff}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-badge{margin-left:auto;background:var(--yellow);color:var(--dark);font-size:10px;font-weight:800;padding:1px 6px;border-radius:20px}
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column}
+.topbar{background:var(--white);border-bottom:1px solid var(--gray-b);padding:14px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:10px}
+.page-title{font-size:17px;font-weight:800}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.date-chip{background:var(--gray-l);border:1px solid var(--gray-b);border-radius:20px;padding:4px 11px;font-size:11px;color:var(--gray);font-weight:600}
+.search-box{display:flex;align-items:center;gap:6px;background:var(--gray-l);border:1px solid var(--gray-b);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--gray)}
+.search-box input{border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:12px;color:var(--dark);outline:none;width:130px}
+.content{padding:22px 26px;flex:1}
+.screen{display:none}.screen.active{display:block}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-b);padding:16px 18px}
+.stat-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.stat-icon svg{width:16px;height:16px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.si-red{background:var(--red-l)}.si-red svg{stroke:var(--red)}
+.si-green{background:var(--green-l)}.si-green svg{stroke:var(--green)}
+.si-blue{background:var(--blue-l)}.si-blue svg{stroke:var(--blue)}
+.stat-val{font-size:24px;font-weight:800;line-height:1}
+.stat-lbl{font-size:11px;color:var(--gray);margin-top:3px;font-weight:600}
+.card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-b);overflow:hidden;margin-bottom:16px}
+.card-header{padding:14px 18px;border-bottom:1px solid var(--gray-b);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.card-title{font-size:13px;font-weight:800}
+.two-col{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;padding:9px 18px;font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;background:var(--gray-l);border-bottom:1px solid var(--gray-b)}
+tbody tr{border-bottom:1px solid var(--gray-b);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--gray-l)}
+tbody td{padding:10px 18px;font-size:12px;font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.bg{background:var(--green-l);color:#0A5C3E}
+.br{background:var(--red-l);color:#8C2A0E}
+.by{background:var(--yellow-l);color:#7A5F00}
+.bgr{background:#EBEBEB;color:var(--gray)}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+.av1{background:#E1F5EE;color:#0A5C3E}.av2{background:#EEEDFE;color:#3C3489}
+.av3{background:#FAEEDA;color:#633806}.av4{background:#E6F1FB;color:#0C447C}
+.av5{background:#FAECE7;color:#712B13}.av6{background:#EAF3DE;color:#27500A}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;cursor:pointer;border:none;transition:all .15s}
+.btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.btn-primary{background:var(--red);color:#fff}.btn-primary:hover{background:#B8441C}
+.btn-outline{background:transparent;color:var(--gray);border:1px solid var(--gray-b)}.btn-outline:hover{background:var(--gray-l)}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:#15785A}
+.btn-sm{padding:4px 9px;font-size:10px}
+.btn-ghost{background:transparent;color:var(--gray);border:none;padding:4px 8px}
+.btn-ghost:hover{color:var(--red)}
+.child-row{display:flex;align-items:center;gap:10px;padding:9px 18px;border-bottom:1px solid var(--gray-b)}
+.child-row:last-child{border-bottom:none}
+.sp{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sp-in{background:var(--green)}.sp-out{background:#D3D1C7}
+.prog-wrap{background:var(--gray-b);border-radius:4px;height:5px;overflow:hidden}
+.prog-bar{height:100%;border-radius:4px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius);padding:26px;width:520px;max-width:100%;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:800;margin-bottom:18px}
+.form-row{margin-bottom:12px}
+.form-label{font-size:11px;font-weight:700;color:var(--gray);margin-bottom:4px;display:block}
+.form-input{width:100%;padding:8px 11px;border:1.5px solid var(--gray-b);border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:12px;font-weight:600;color:var(--dark);outline:none}
+.form-input:focus{border-color:var(--red)}
+.form-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.toast{position:fixed;bottom:22px;right:22px;left:22px;max-width:340px;margin-left:auto;background:var(--dark);color:#fff;padding:11px 16px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+.att-day{width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;cursor:pointer;border:1px solid transparent;margin:0 auto}
+.att-day.present{background:var(--green);color:#fff}
+.att-day.absent{background:var(--red-l);color:#8C2A0E}
+.att-day.today{border-color:var(--red)}
+.debt-row{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--gray-b);flex-wrap:wrap}
+.debt-row:last-child{border-bottom:none}
+.debt-info{flex:1;min-width:140px}
+.debt-name{font-size:12px;font-weight:700}
+.debt-sub{font-size:11px;color:var(--gray)}
+.debt-amount{font-size:13px;font-weight:800;color:var(--red);white-space:nowrap}
+.pay-hist-row{display:flex;justify-content:space-between;align-items:center;padding:9px 18px;border-bottom:1px solid var(--gray-b)}
+.pay-hist-row:last-child{border-bottom:none}
+.report-row{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;border-bottom:1px solid var(--gray-b)}
+.report-row:last-child{border-bottom:none}
+.sch-grid{display:grid;grid-template-columns:60px repeat(5,1fr);gap:3px;padding:16px}
+.sch-hdr{padding:6px;text-align:center;font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase}
+.sch-time{padding:6px;font-size:10px;color:var(--gray);font-weight:600;display:flex;align-items:center}
+.sch-cell{min-height:50px;border-radius:var(--radius-sm);padding:6px;display:flex;flex-direction:column;justify-content:center}
+.sch-empty{background:var(--gray-l)}
+.sch-lesson{border-radius:var(--radius-sm);padding:6px 8px;font-size:10px;font-weight:700}
+.sl-hw{background:#E1F5EE;color:#0A5C3E}.sl-en{background:#EEEDFE;color:#3C3489}
+.sl-art{background:#FAEEDA;color:#633806}.sl-chess{background:#FAECE7;color:#712B13}
+.sl-robo{background:#E6F1FB;color:#0C447C}.sl-code{background:#EAF3DE;color:#27500A}
+.sch-today{background:rgba(216,90,48,0.05)}
+.upload-zone{border:2px dashed var(--gray-b);border-radius:var(--radius);padding:32px;text-align:center;cursor:pointer;margin-bottom:16px}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--red);background:var(--red-l)}
+.upload-zone input{display:none}
+.tabs{display:flex;gap:2px;background:var(--gray-l);border-radius:var(--radius-sm);padding:3px;margin-bottom:0;width:fit-content}
+.tab-btn{padding:6px 14px;border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;color:var(--gray);border-radius:6px;cursor:pointer}
+.tab-btn.active{background:var(--white);color:var(--dark);box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+.notes-box{width:100%;padding:8px 11px;border:1.5px solid var(--gray-b);border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:12px;resize:vertical;min-height:60px;outline:none}
+.notes-box:focus{border-color:var(--red)}
+.parent-hero{background:linear-gradient(135deg,var(--red) 0%,#B8441C 100%);border-radius:var(--radius);padding:22px 26px;color:#fff;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.parent-hero h2{font-size:19px;font-weight:800;margin-bottom:3px}
+.parent-hero p{font-size:12px;opacity:.85}
+.hero-logo{font-family:'Playfair Display',serif;font-size:46px;color:var(--yellow);opacity:.75;line-height:1}
+.month-nav{display:flex;align-items:center;gap:10px}
+.month-nav button{background:none;border:1px solid var(--gray-b);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:14px;color:var(--gray)}
+.month-nav span{font-size:12px;font-weight:700;min-width:100px;text-align:center}
+.wa-btn{background:#25D366;color:#fff;border:none;border-radius:var(--radius-sm);padding:5px 10px;font-family:'Nunito',sans-serif;font-size:10px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+@media print{.sidebar,.topbar,.no-print{display:none!important}.main{margin-left:0}.content{padding:0}body{background:#fff}}
+@media (max-width:900px){.stats-grid{grid-template-columns:1fr 1fr}.two-col{grid-template-columns:1fr}.sidebar{width:60px}.logo-name,.logo-sub,.nav-item span,.nav-section{display:none}.main{margin-left:60px}.nav-item{justify-content:center}}
+</style>
+</head>
+<body>
+<div class="layout">
+<div class="sidebar">
+  <div class="logo-area">
+    <div class="logo-badge">Д</div>
+    <div class="logo-name">Домашка Плюс</div>
+    <div class="logo-sub">Детский центр</div>
+  </div>
+  <div class="mode-toggle">
+    <button class="mode-btn active" onclick="setMode('admin')">Админ</button>
+    <button class="mode-btn" onclick="setMode('parent')">Родитель</button>
+  </div>
+  <nav class="nav" id="nav-admin">
+    <div class="nav-section">Главное</div>
+    <button class="nav-item active" onclick="show('dashboard')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Обзор</span></button>
+    <button class="nav-item" onclick="show('children')"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/></svg><span>Дети</span><span class="nav-badge" id="badge-children">0</span></button>
+    <button class="nav-item" onclick="show('attendance')"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Посещаемость</span></button>
+    <button class="nav-item" onclick="show('payments')"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Оплата</span></button>
+    <div class="nav-section">Центр</div>
+    <button class="nav-item" onclick="show('teachers')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Педагоги</span></button>
+    <button class="nav-item" onclick="show('schedule')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Расписание</span></button>
+    <div class="nav-section">Финансы</div>
+    <button class="nav-item" onclick="show('debts')"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72"/></svg><span>Должники</span><span class="nav-badge" id="badge-debts">0</span></button>
+    <button class="nav-item" onclick="show('report')"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>Отчёт</span></button>
+    <div class="nav-section">Данные</div>
+    <button class="nav-item" onclick="show('import')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Импорт Excel</span></button>
+  </nav>
+  <nav class="nav" id="nav-parent" style="display:none">
+    <div class="nav-section">Мои дети</div>
+    <button class="nav-item active" onclick="show('p-home')"><svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg><span>Главная</span></button>
+    <button class="nav-item" onclick="show('p-schedule')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Расписание</span></button>
+    <button class="nav-item" onclick="show('p-attendance')"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Посещаемость</span></button>
+    <button class="nav-item" onclick="show('p-payment')"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Оплата</span></button>
+  </nav>
+</div>
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Обзор</div>
+    <div class="topbar-right">
+      <div class="search-box" id="search-wrap" style="display:none">
+        <svg style="width:13px;height:13px;fill:none;stroke:var(--gray);stroke-width:2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="search-input" placeholder="Поиск..." oninput="filterChildren(this.value)">
+      </div>
+      <div class="date-chip" id="current-date"></div>
+      <button class="btn btn-outline" onclick="loadFromSheets()" id="btn-sync"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Обновить</button>
+      <button class="btn btn-primary" id="btn-add" style="display:none" onclick="openModal('modal-child')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Добавить</button>
+      <button class="btn btn-outline no-print" id="btn-print" style="display:none" onclick="window.print()"><svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/></svg>Печать</button>
+    </div>
+  </div>
+  <div class="content">
+
+  <div class="screen active" id="screen-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon si-blue"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/></svg></div><div class="stat-val" id="ds-total">0</div><div class="stat-lbl">Детей всего</div></div>
+      <div class="stat-card"><div class="stat-icon si-green"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg></div><div class="stat-val" id="ds-present" style="color:var(--green)">0</div><div class="stat-lbl">Сегодня в центре</div></div>
+      <div class="stat-card"><div class="stat-icon si-red"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/></svg></div><div class="stat-val" id="ds-debt" style="color:var(--red)">0 ₸</div><div class="stat-lbl">Долги за месяц</div></div>
+      <div class="stat-card"><div class="stat-icon si-green"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="stat-val" id="ds-collected" style="color:var(--green)">0 ₸</div><div class="stat-lbl">Собрано за месяц</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card"><div class="card-header"><div class="card-title">Дети сегодня</div><span class="badge bg" id="ds-present-badge">0 в центре</span></div><div id="today-list"></div></div>
+      <div>
+        <div class="card"><div class="card-header"><div class="card-title">Сбор за месяц</div></div>
+          <div style="padding:14px 18px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px"><span style="color:var(--gray);font-weight:600" id="ds-prog-label">0 из 0 ₸</span><span style="font-weight:800;color:var(--red)" id="ds-prog-pct">0%</span></div>
+            <div class="prog-wrap"><div class="prog-bar" id="ds-prog-bar" style="width:0%;background:var(--red)"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:11px"><span style="color:var(--gray);font-weight:600">Оплатили: <strong id="ds-paid-cnt" style="color:var(--green)">0</strong></span><span style="color:var(--gray);font-weight:600">Должники: <strong id="ds-debt-cnt" style="color:var(--red)">0</strong></span></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title">Занятия сегодня</div></div>
+          <div style="padding:12px 16px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><div style="width:7px;height:7px;border-radius:50%;background:var(--green)"></div><span style="font-size:11px;font-weight:700">14:00 — Домашнее задание</span></div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><div style="width:7px;height:7px;border-radius:50%;background:var(--purple)"></div><span style="font-size:11px;font-weight:700">16:00 — Английский</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><div style="width:7px;height:7px;border-radius:50%;background:#EF9F27"></div><span style="font-size:11px;font-weight:700">17:00 — Рисование</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-children">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="children-count-title">Все дети</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="tabs"><button class="tab-btn active" onclick="filterStatus('all',this)">Все</button><button class="tab-btn" onclick="filterStatus('active',this)">Активные</button><button class="tab-btn" onclick="filterStatus('debt',this)">Должники</button></div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-child')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Добавить</button>
+        </div>
+      </div>
+      <table><thead><tr><th>Ребёнок</th><th>Класс</th><th>Кружки</th><th>Телефон</th><th>Посещ.</th><th>Оплата</th><th>Статус</th><th>Действия</th></tr></thead><tbody id="children-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-attendance">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Журнал посещаемости</div><div class="month-nav"><button onclick="changeMonth(-1)">◀</button><span id="att-month-label"></span><button onclick="changeMonth(1)">▶</button></div></div>
+      <div style="overflow-x:auto"><table><thead><tr><th style="min-width:140px">Ребёнок</th><th colspan="23" style="text-align:center">Дни месяца</th><th>Итого</th><th>%</th><th>Сегодня</th></tr></thead><tbody id="att-tbody"></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-payments">
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+      <div class="stat-card"><div class="stat-val" id="pay-paid-cnt" style="color:var(--green)">0</div><div class="stat-lbl">Оплатили</div></div>
+      <div class="stat-card"><div class="stat-val" id="pay-debt-cnt" style="color:var(--red)">0</div><div class="stat-lbl">Должники</div></div>
+      <div class="stat-card"><div class="stat-val" id="pay-total" style="color:var(--green)">0 ₸</div><div class="stat-lbl">Собрано</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Оплаты — <span id="pay-month-label"></span></div><div class="month-nav"><button onclick="changePayMonth(-1)">◀</button><button onclick="changePayMonth(1)">▶</button></div></div>
+      <table><thead><tr><th>Ребёнок</th><th>Продлёнка</th><th>Кружки</th><th>Итого</th><th>Статус</th><th>Дата оплаты</th><th>Действие</th></tr></thead><tbody id="pay-tbody"></tbody></table>
+    </div>
+    <div class="card"><div class="card-header"><div class="card-title">История платежей</div></div><div id="pay-history"></div></div>
+  </div>
+
+  <div class="screen" id="screen-teachers">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Педагоги</div><button class="btn btn-primary btn-sm" onclick="openModal('modal-teacher')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Добавить</button></div>
+      <table><thead><tr><th>Педагог</th><th>Предмет</th><th>Телефон</th><th>Ставка</th><th>Дни</th><th>Действия</th></tr></thead><tbody id="teachers-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-schedule">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Расписание на неделю</div><span class="badge bgr">Апрель 2026</span></div>
+      <div class="sch-grid">
+        <div class="sch-hdr"></div><div class="sch-hdr">Пн</div><div class="sch-hdr">Вт</div><div class="sch-hdr" style="color:var(--red)">Ср ●</div><div class="sch-hdr">Чт</div><div class="sch-hdr">Пт</div>
+        <div class="sch-time">14:00</div>
+        <div class="sch-cell"><div class="sch-lesson sl-hw">Дом. задание</div></div>
+        <div class="sch-cell"><div class="sch-lesson sl-hw">Дом. задание</div></div>
+        <div class="sch-cell sch-today"><div class="sch-lesson sl-hw">Дом. задание</div></div>
+        <div class="sch-cell"><div class="sch-lesson sl-hw">Дом. задание</div></div>
+        <div class="sch-cell"><div class="sch-lesson sl-hw">Дом. задание</div></div>
+        <div class="sch-time">16:00</div>
+        <div class="sch-cell sch-empty"></div>
+        <div class="sch-cell"><div class="sch-lesson sl-chess">Шахматы</div></div>
+        <div class="sch-cell sch-today"><div class="sch-lesson sl-en">Английский</div></div>
+        <div class="sch-cell sch-empty"></div>
+        <div class="sch-cell"><div class="sch-lesson sl-en">Английский</div></div>
+        <div class="sch-time">17:00</div>
+        <div class="sch-cell sch-empty"></div><div class="sch-cell sch-empty"></div>
+        <div class="sch-cell sch-today"><div class="sch-lesson sl-art">Рисование</div></div>
+        <div class="sch-cell sch-empty"></div>
+        <div class="sch-cell"><div class="sch-lesson sl-art">Рисование</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-debts">
+    <div class="card"><div class="card-header"><div class="card-title">Список для обзвона</div><span class="badge br" id="debts-count-badge">0 должников</span></div><div id="debts-list"></div></div>
+  </div>
+
+  <div class="screen" id="screen-report">
+    <div class="two-col">
+      <div class="card"><div class="card-header"><div class="card-title" id="report-title">Отчёт</div><button class="btn btn-outline btn-sm no-print" onclick="window.print()">Печать</button></div><div id="report-rows"></div></div>
+      <div class="card"><div class="card-header"><div class="card-title">Кружки по популярности</div></div><div style="padding:14px 18px" id="clubs-report"></div></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-import">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Импорт данных из Excel</div></div>
+      <div style="padding:20px">
+        <div class="upload-zone" onclick="document.getElementById('excel-file').click()" id="upload-zone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+          <input type="file" id="excel-file" accept=".xlsx,.xls,.csv" onchange="handleFile(this.files[0])">
+          <div style="font-size:14px;font-weight:700;margin-bottom:4px">Перетащите Excel файл сюда</div>
+          <div style="font-size:12px;color:var(--gray)">или нажмите для выбора файла (.xlsx, .xls, .csv)</div>
+        </div>
+        <div style="background:var(--blue-l);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:16px">
+          <div style="font-size:12px;font-weight:700;color:#0C447C;margin-bottom:6px">Формат Excel файла</div>
+          <div style="font-size:11px;color:#185FA5;line-height:1.8">Колонки: <strong>Имя | Фамилия | Класс | Телефон | Родитель | Кружки | Стоимость | Оплачен</strong></div>
+        </div>
+        <button class="btn btn-outline" onclick="loadSampleData()">Загрузить тестовые данные</button>
+        <div id="import-preview" style="margin-top:16px;display:none">
+          <div style="font-size:13px;font-weight:700;margin-bottom:10px" id="import-preview-title"></div>
+          <table><thead><tr><th>Имя</th><th>Фамилия</th><th>Класс</th><th>Телефон</th><th>Кружки</th><th>Стоимость</th><th>Оплачен</th></tr></thead><tbody id="import-tbody"></tbody></table>
+          <button class="btn btn-primary" style="margin-top:14px" onclick="confirmImport()">Импортировать данные</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-p-home">
+    <div class="parent-hero"><div><h2>Добрый день!</h2><p>Ваши дети сегодня в центре</p></div><div class="hero-logo">Д</div></div>
+    <div class="two-col">
+      <div id="p-children-list"></div>
+      <div class="card"><div class="card-header"><div class="card-title">Сегодня</div></div>
+        <div style="padding:12px 16px">
+          <div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--gray-b)"><div style="width:7px;height:7px;border-radius:50%;background:var(--green)"></div><div><div style="font-size:12px;font-weight:700">Домашнее задание</div><div style="font-size:10px;color:var(--gray)">14:00</div></div></div>
+          <div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--gray-b)"><div style="width:7px;height:7px;border-radius:50%;background:var(--purple)"></div><div><div style="font-size:12px;font-weight:700">Английский</div><div style="font-size:10px;color:var(--gray)">16:00</div></div></div>
+          <div style="display:flex;align-items:center;gap:9px;padding:8px 0"><div style="width:7px;height:7px;border-radius:50%;background:#EF9F27"></div><div><div style="font-size:12px;font-weight:700">Рисование</div><div style="font-size:10px;color:var(--gray)">17:00</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-p-schedule">
+    <div class="card"><div class="card-header"><div class="card-title">Расписание</div></div>
+      <div class="sch-grid">
+        <div class="sch-hdr"></div><div class="sch-hdr">Пн</div><div class="sch-hdr">Вт</div><div class="sch-hdr" style="color:var(--red)">Ср ●</div><div class="sch-hdr">Чт</div><div class="sch-hdr">Пт</div>
+        <div class="sch-time">14:00</div>
+        <div class="sch-cell"><div class="sch-lesson sl-hw">Дом. задание</div></div>
+        <div class="sch-cell"><div class="sch-lesson sl-hw">Дом. задание</div></div>
+        <div class="sch-cell sch-today"><div class="sch-lesson sl-hw">Дом. задание</div></div>
+        <div class="sch-cell"><div class="sch-lesson sl-hw">Дом. задание</div></div>
+        <div class="sch-cell"><div class="sch-lesson sl-hw">Дом. задание</div></div>
+        <div class="sch-time">16:00</div>
+        <div class="sch-cell sch-empty"></div>
+        <div class="sch-cell"><div class="sch-lesson sl-chess">Шахматы</div></div>
+        <div class="sch-cell sch-today"><div class="sch-lesson sl-en">Английский</div></div>
+        <div class="sch-cell sch-empty"></div>
+        <div class="sch-cell"><div class="sch-lesson sl-en">Английский</div></div>
+        <div class="sch-time">17:00</div>
+        <div class="sch-cell sch-empty"></div><div class="sch-cell sch-empty"></div>
+        <div class="sch-cell sch-today"><div class="sch-lesson sl-art">Рисование</div></div>
+        <div class="sch-cell sch-empty"></div>
+        <div class="sch-cell"><div class="sch-lesson sl-art">Рисование</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-p-attendance"><div id="p-att-content"></div></div>
+  <div class="screen" id="screen-p-payment"><div id="p-pay-content"></div></div>
+
+  </div>
+</div>
+</div>
+
+<div class="modal-overlay" id="modal-child">
+  <div class="modal">
+    <div class="modal-title" id="modal-child-title">Добавить ребёнка</div>
+    <div class="form-2"><div class="form-row"><label class="form-label">Имя</label><input class="form-input" id="c-first" placeholder="Арман"></div><div class="form-row"><label class="form-label">Фамилия</label><input class="form-input" id="c-last" placeholder="Сейткали"></div></div>
+    <div class="form-3">
+      <div class="form-row"><label class="form-label">Класс</label><input class="form-input" id="c-grade" placeholder="3А"></div>
+      <div class="form-row"><label class="form-label">День рождения</label><input class="form-input" id="c-bday" type="date"></div>
+      <div class="form-row"><label class="form-label">Статус</label><select class="form-input" id="c-status"><option value="active">Активный</option><option value="paused">Пауза</option><option value="left">Выбыл</option></select></div>
+    </div>
+    <div class="form-2"><div class="form-row"><label class="form-label">Имя родителя</label><input class="form-input" id="c-parent" placeholder="Асель Сейткали"></div><div class="form-row"><label class="form-label">Телефон родителя</label><input class="form-input" id="c-phone" placeholder="+7 777 000 00 00"></div></div>
+    <div class="form-row"><label class="form-label">Кружки</label><input class="form-input" id="c-clubs" placeholder="Английский, Рисование"></div>
+    <div class="form-2"><div class="form-row"><label class="form-label">Стоимость в месяц (₸)</label><input class="form-input" id="c-cost" type="number" placeholder="46000"></div><div class="form-row"><label class="form-label">Дата начала</label><input class="form-input" id="c-start" type="date"></div></div>
+    <div class="form-row"><label class="form-label">Заметки</label><textarea class="notes-box" id="c-notes" placeholder="Аллергия, кто забирает..."></textarea></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-child')">Отмена</button><button class="btn btn-primary" onclick="saveChild()">Сохранить</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-teacher">
+  <div class="modal">
+    <div class="modal-title">Добавить педагога</div>
+    <div class="form-2"><div class="form-row"><label class="form-label">Имя</label><input class="form-input" id="t-first" placeholder="Айгуль"></div><div class="form-row"><label class="form-label">Фамилия</label><input class="form-input" id="t-last" placeholder="Нурова"></div></div>
+    <div class="form-2"><div class="form-row"><label class="form-label">Предмет</label><input class="form-input" id="t-subject" placeholder="Английский язык"></div><div class="form-row"><label class="form-label">Телефон</label><input class="form-input" id="t-phone" placeholder="+7 777 000 00 00"></div></div>
+    <div class="form-2"><div class="form-row"><label class="form-label">Ставка (₸/мес)</label><input class="form-input" id="t-salary" type="number" placeholder="80000"></div><div class="form-row"><label class="form-label">Дни работы</label><input class="form-input" id="t-days" placeholder="Пн, Ср, Пт"></div></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-teacher')">Отмена</button><button class="btn btn-primary" onclick="saveTeacher()">Сохранить</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const SHEETS_API_URL = 'https://script.google.com/macros/s/AKfycbxgpwzsMtnTRW5j6xGb8uE8vfuXGRCsIZn6lsHk7uYM7buKi6PI7OSSK1szrYbD_7rxTA/exec';
+let children = [];
+let editingChildId = null;
+let sheetsLoaded = false;
+
+async function loadFromSheets(){
+  try{
+    const res = await fetch(SHEETS_API_URL);
+    if(!res.ok) throw new Error('Network error');
+    const data = await res.json();
+    if(Array.isArray(data)){
+      const localAtt={}, localPresent={};
+      children.forEach(c=>{ const key=c.first+'|'+c.last; localAtt[key]=c.attendance; localPresent[key]=c.present; });
+      children = data.map(c=>{
+        const key=c.first+'|'+c.last;
+        return {...c, attendance: localAtt[key]||{}, present: localPresent[key]||false};
+      });
+      sheetsLoaded = true;
+      save();
+      toast('Данные обновлены из Google Таблицы','success');
+      renderDashboard();
+      if(document.getElementById('screen-children').classList.contains('active')) renderChildren();
+      if(document.getElementById('screen-payments').classList.contains('active')) renderPayments();
+      if(document.getElementById('screen-debts').classList.contains('active')) renderDebts();
+      if(document.getElementById('screen-report').classList.contains('active')) renderReport();
+      document.getElementById('badge-children').textContent=children.length;
+      document.getElementById('badge-debts').textContent=children.filter(c=>!c.paid).length;
+    }
+  }catch(err){
+    console.error('Sheets load error:', err);
+    toast('Не удалось обновить из Google Таблицы','error');
+  }
+}
+let currentAttMonth = new Date().getMonth();
+let currentAttYear = new Date().getFullYear();
+let currentPayMonth = new Date().getMonth();
+let currentPayYear = new Date().getFullYear();
+let importData = [];
+let childFilter='all', childSearch='';
+
+let teachersData=[
+  {first:'Айгуль',last:'Нурова',subject:'Домашнее задание',phone:'+77010000101',salary:80000,days:'Пн–Пт'},
+  {first:'Марина',last:'Соколова',subject:'Английский язык',phone:'+77020000202',salary:70000,days:'Пн, Ср, Пт'},
+  {first:'Аида',last:'Каримова',subject:'Рисование',phone:'+77030000303',salary:60000,days:'Ср, Пт'},
+  {first:'Тимур',last:'Ахметов',subject:'Робототехника',phone:'+77040000404',salary:65000,days:'Пн, Чт'},
+  {first:'Данияр',last:'Есенов',subject:'Шахматы',phone:'+77050000505',salary:55000,days:'Вт'}
+];
+
+const AVS=['av1','av2','av3','av4','av5','av6'];
+const MONTHS_RU=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+function getAv(i){return AVS[i%AVS.length];}
+function ini(c){return (c.first||'?')[0]+(c.last||'?')[0];}
+function fmtMoney(n){return Number(n||0).toLocaleString('ru-RU')+' ₸';}
+function save(){try{localStorage.setItem('dp_children',JSON.stringify(children));localStorage.setItem('dp_teachers',JSON.stringify(teachersData));}catch(e){}}
+function load(){try{const c=localStorage.getItem('dp_children');const t=localStorage.getItem('dp_teachers');if(c)children=JSON.parse(c);if(t)teachersData=JSON.parse(t);}catch(e){}}
+function getAtt(c,month,year){if(!c.attendance)c.attendance={};const key=year+'-'+String(month+1).padStart(2,'0');if(!c.attendance[key])c.attendance[key]={};return c.attendance[key];}
+function countAtt(c,month,year){return Object.values(getAtt(c,month,year)).filter(v=>v==='present').length;}
+function workdays(month,year){const days=[];const dd=new Date(year,month,1);while(dd.getMonth()===month){const wd=dd.getDay();if(wd!==0&&wd!==6)days.push(new Date(dd));dd.setDate(dd.getDate()+1);}return days;}
+
+const titles={dashboard:'Обзор',children:'Дети',attendance:'Посещаемость',payments:'Оплата',teachers:'Педагоги',schedule:'Расписание',debts:'Должники',report:'Отчёт',import:'Импорт Excel','p-home':'Главная','p-schedule':'Расписание','p-attendance':'Посещаемость','p-payment':'Оплата'};
+
+function show(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById('screen-'+name); if(el) el.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b=>{if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+name+"'"))b.classList.add('active');});
+  document.getElementById('page-title').textContent=titles[name]||name;
+  document.getElementById('btn-add').style.display=name==='children'?'inline-flex':'none';
+  document.getElementById('btn-print').style.display=name==='report'?'inline-flex':'none';
+  document.getElementById('search-wrap').style.display=name==='children'?'flex':'none';
+  if(name==='dashboard')renderDashboard();
+  if(name==='children')renderChildren();
+  if(name==='attendance')renderAttendance();
+  if(name==='payments')renderPayments();
+  if(name==='teachers')renderTeachers();
+  if(name==='debts')renderDebts();
+  if(name==='report')renderReport();
+  if(name==='p-home')renderParentHome();
+  if(name==='p-attendance')renderParentAttendance();
+  if(name==='p-payment')renderParentPayment();
+}
+
+function setMode(mode){
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('nav-admin').style.display=mode==='admin'?'block':'none';
+  document.getElementById('nav-parent').style.display=mode==='parent'?'block':'none';
+  show(mode==='admin'?'dashboard':'p-home');
+}
+
+function renderDashboard(){
+  const total=children.length;
+  const present=children.filter(c=>c.present).length;
+  const debtors=children.filter(c=>!c.paid);
+  const debt=debtors.reduce((s,c)=>s+(c.cost||0),0);
+  const paid=children.filter(c=>c.paid).reduce((s,c)=>s+(c.cost||0),0);
+  const plan=children.reduce((s,c)=>s+(c.cost||0),0);
+  document.getElementById('ds-total').textContent=total;
+  document.getElementById('ds-present').textContent=present;
+  document.getElementById('ds-debt').textContent=fmtMoney(debt);
+  document.getElementById('ds-collected').textContent=fmtMoney(paid);
+  document.getElementById('ds-present-badge').textContent=present+' в центре';
+  document.getElementById('ds-paid-cnt').textContent=children.filter(c=>c.paid).length;
+  document.getElementById('ds-debt-cnt').textContent=debtors.length;
+  document.getElementById('badge-debts').textContent=debtors.length;
+  const pct=plan?Math.round(paid/plan*100):0;
+  document.getElementById('ds-prog-label').textContent=fmtMoney(paid)+' из '+fmtMoney(plan);
+  document.getElementById('ds-prog-pct').textContent=pct+'%';
+  document.getElementById('ds-prog-bar').style.width=pct+'%';
+  document.getElementById('ds-prog-bar').style.background=pct>=80?'var(--green)':pct>=50?'#EF9F27':'var(--red)';
+  document.getElementById('today-list').innerHTML=children.slice(0,6).map((c,i)=>`<div class="child-row"><div class="sp ${c.present?'sp-in':'sp-out'}"></div><div class="av ${getAv(i)}">${ini(c)}</div><div style="flex:1"><div style="font-size:12px;font-weight:700">${c.first} ${c.last}</div><div style="font-size:10px;color:var(--gray)">${c.present?'В центре':'Отсутствует'}</div></div><span class="badge ${c.paid?'bg':'br'}">${c.paid?'Оплачен':'Долг'}</span></div>`).join('')||`<div style="padding:20px;color:var(--gray);font-size:12px;text-align:center">Нет данных. Импортируйте Excel или добавьте детей.</div>`;
+  document.getElementById('badge-children').textContent=total;
+}
+
+function filterStatus(s,btn){childFilter=s;document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderChildren();}
+function filterChildren(q){childSearch=q.toLowerCase();renderChildren();}
+
+function renderChildren(){
+  let list=children.filter(c=>{
+    if(childSearch&&!`${c.first} ${c.last} ${c.parent||''}`.toLowerCase().includes(childSearch))return false;
+    if(childFilter==='active')return c.status!=='left'&&c.status!=='paused';
+    if(childFilter==='debt')return !c.paid;
+    return true;
+  });
+  document.getElementById('children-count-title').textContent=`Все дети (${list.length})`;
+  const tbody=document.getElementById('children-tbody');
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--gray)">Нет данных. Добавьте детей или импортируйте Excel.</td></tr>`;return;}
+  tbody.innerHTML=list.map(c=>{
+    const idx=children.indexOf(c);
+    const wd=workdays(currentAttMonth,currentAttYear).length;
+    const pct=wd?Math.round(countAtt(c,currentAttMonth,currentAttYear)/wd*100):0;
+    const statusLabel={active:'Активный',paused:'Пауза',left:'Выбыл'}[c.status||'active'];
+    const statusBadge={active:'bg',paused:'by',left:'bgr'}[c.status||'active'];
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="av ${getAv(idx)}">${ini(c)}</div><div><div style="font-weight:700">${c.first} ${c.last}</div><div style="font-size:10px;color:var(--gray)">${c.parent||'—'}</div>${c.notes?`<div style="font-size:10px;color:var(--blue)">${c.notes}</div>`:''}</div></div></td>
+      <td>${c.grade||'—'}</td>
+      <td style="font-size:11px">${c.clubs||'—'}</td>
+      <td><a href="tel:${c.phone||''}" style="color:var(--blue);text-decoration:none;font-size:11px">${c.phone||'—'}</a></td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div class="prog-wrap" style="width:50px"><div class="prog-bar" style="width:${pct}%;background:${pct>=80?'var(--green)':pct>=60?'#EF9F27':'var(--red)'}"></div></div><span style="font-size:10px;font-weight:700">${pct}%</span></div></td>
+      <td style="font-weight:800">${fmtMoney(c.cost)}</td>
+      <td><span class="badge ${statusBadge}">${statusLabel}</span></td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn btn-outline btn-sm" onclick="editChild(${idx})">Изменить</button><button class="btn btn-sm ${c.paid?'btn-outline':'btn-green'}" onclick="togglePaid(${idx})">${c.paid?'✓':'Принять'}</button><button class="btn btn-sm btn-ghost" onclick="togglePresent(${idx})">${c.present?'👋':'✓'}</button></div></td>
+    </tr>`;
+  }).join('');
+}
+
+function editChild(idx){
+  const c=children[idx]; editingChildId=idx;
+  document.getElementById('modal-child-title').textContent='Редактировать';
+  ['first','last','grade','parent','phone','clubs','notes'].forEach(f=>{const el=document.getElementById('c-'+f);if(el)el.value=c[f]||'';});
+  document.getElementById('c-cost').value=c.cost||'';
+  document.getElementById('c-start').value=c.start||'';
+  document.getElementById('c-bday').value=c.bday||'';
+  document.getElementById('c-status').value=c.status||'active';
+  openModal('modal-child');
+}
+
+function saveChild(){
+  const first=document.getElementById('c-first').value.trim();
+  const last=document.getElementById('c-last').value.trim();
+  if(!first||!last){toast('Введите имя и фамилию','error');return;}
+  const obj={first,last,grade:document.getElementById('c-grade').value,parent:document.getElementById('c-parent').value,phone:document.getElementById('c-phone').value,clubs:document.getElementById('c-clubs').value,cost:parseInt(document.getElementById('c-cost').value)||30000,start:document.getElementById('c-start').value,bday:document.getElementById('c-bday').value,status:document.getElementById('c-status').value,notes:document.getElementById('c-notes').value,paid:false,present:false,attendance:{}};
+  if(editingChildId!==null){
+    obj.paid=children[editingChildId].paid; obj.present=children[editingChildId].present; obj.attendance=children[editingChildId].attendance||{};
+    children[editingChildId]=obj; toast('Данные обновлены','success');
+  } else { children.push(obj); toast(`${first} ${last} добавлен(а)`,'success'); }
+  editingChildId=null;
+  document.getElementById('modal-child-title').textContent='Добавить ребёнка';
+  closeModal('modal-child');
+  ['c-first','c-last','c-grade','c-parent','c-phone','c-clubs','c-notes','c-cost','c-start','c-bday'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('c-status').value='active';
+  save(); renderChildren(); renderDashboard();
+  document.getElementById('badge-children').textContent=children.length;
+}
+
+function togglePaid(idx){
+  children[idx].paid=!children[idx].paid;
+  children[idx].payDate=children[idx].paid?new Date().toLocaleDateString('ru-RU'):null;
+  save(); renderChildren(); renderDashboard(); renderPayments();
+  toast(children[idx].paid?'Оплата принята ✓':'Оплата отменена','success');
+}
+
+function togglePresent(idx){
+  children[idx].present=!children[idx].present;
+  if(children[idx].present){const att=getAtt(children[idx],new Date().getMonth(),new Date().getFullYear());att[new Date().getDate()]='present';}
+  save(); renderChildren(); renderDashboard();
+  toast(children[idx].present?`${children[idx].first} отмечен(а) ✓`:`${children[idx].first} убран(а)`,'success');
+}
+
+function changeMonth(d){currentAttMonth+=d;if(currentAttMonth>11){currentAttMonth=0;currentAttYear++;}if(currentAttMonth<0){currentAttMonth=11;currentAttYear--;}renderAttendance();}
+
+function renderAttendance(){
+  document.getElementById('att-month-label').textContent=MONTHS_RU[currentAttMonth]+' '+currentAttYear;
+  const wd=workdays(currentAttMonth,currentAttYear);
+  const tbody=document.getElementById('att-tbody');
+  if(!children.length){tbody.innerHTML=`<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--gray)">Нет детей</td></tr>`;return;}
+  tbody.innerHTML=children.map((c,ci)=>{
+    const att=getAtt(c,currentAttMonth,currentAttYear);
+    const presentCount=Object.values(att).filter(v=>v==='present').length;
+    const pct=wd.length?Math.round(presentCount/wd.length*100):0;
+    const today=new Date();
+    const isCurrentMonth=currentAttMonth===today.getMonth()&&currentAttYear===today.getFullYear();
+    const todayNum=today.getDate();
+    const todayWd=today.getDay();
+    const isTodayWorkday=todayWd!==0&&todayWd!==6;
+    const dotsCells=wd.map(dw=>{
+      const day=dw.getDate();
+      const isToday=isCurrentMonth&&day===todayNum;
+      const status=att[day]||'';
+      return `<td style="text-align:center;padding:3px 1px"><div class="att-day ${status} ${isToday?'today':''}" onclick="toggleAttDay(${ci},${day})" title="${dw.toLocaleDateString('ru-RU')}">${day}</div></td>`;
+    }).join('');
+    return `<tr><td><div style="display:flex;align-items:center;gap:7px"><div class="av ${getAv(ci)}" style="width:26px;height:26px;font-size:9px">${ini(c)}</div><span style="font-weight:700;font-size:11px">${c.first} ${c.last}</span></div></td>${dotsCells}<td style="font-weight:700;font-size:11px">${presentCount}/${wd.length}</td><td><span style="font-weight:800;font-size:11px;color:${pct>=80?'var(--green)':pct>=60?'#EF9F27':'var(--red)'}">${pct}%</span></td><td>${isCurrentMonth&&isTodayWorkday?`<button class="btn btn-sm ${att[todayNum]==='present'?'btn-outline':'btn-green'}" onclick="toggleAttDay(${ci},${todayNum})">${att[todayNum]==='present'?'✓':'Отметить'}</button>`:''}</td></tr>`;
+  }).join('');
+}
+
+function toggleAttDay(ci,day){const att=getAtt(children[ci],currentAttMonth,currentAttYear);att[day]=att[day]==='present'?'absent':'present';save();renderAttendance();}
+
+function changePayMonth(d){currentPayMonth+=d;if(currentPayMonth>11){currentPayMonth=0;currentPayYear++;}if(currentPayMonth<0){currentPayMonth=11;currentPayYear--;}renderPayments();}
+
+function renderPayments(){
+  const label=MONTHS_RU[currentPayMonth]+' '+currentPayYear;
+  document.getElementById('pay-month-label').textContent=label;
+  const paid=children.filter(c=>c.paid);
+  const debt=children.filter(c=>!c.paid);
+  document.getElementById('pay-paid-cnt').textContent=paid.length;
+  document.getElementById('pay-debt-cnt').textContent=debt.length;
+  document.getElementById('pay-total').textContent=fmtMoney(paid.reduce((s,c)=>s+(c.cost||0),0));
+  const tbody=document.getElementById('pay-tbody');
+  if(!children.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--gray)">Нет данных</td></tr>`;return;}
+  tbody.innerHTML=children.map((c,i)=>`<tr><td><div style="display:flex;align-items:center;gap:7px"><div class="av ${getAv(i)}" style="width:26px;height:26px;font-size:9px">${ini(c)}</div><div><div style="font-weight:700;font-size:11px">${c.first} ${c.last}</div><div style="font-size:10px;color:var(--gray)">${c.parent||''}</div></div></div></td><td>30 000 ₸</td><td>${fmtMoney((c.cost||0)-30000)}</td><td style="font-weight:800">${fmtMoney(c.cost)}</td><td><span class="badge ${c.paid?'bg':'br'}">${c.paid?'Оплачен':'Долг'}</span></td><td style="font-size:11px;color:var(--gray)">${c.payDate||'—'}</td><td><button class="btn btn-sm ${c.paid?'btn-outline':'btn-green'}" onclick="togglePaid(${i})">${c.paid?'Отменить':'✓ Принять'}</button></td></tr>`).join('');
+  const hist=document.getElementById('pay-history');
+  const paidList=children.filter(c=>c.paid&&c.payDate);
+  hist.innerHTML=paidList.length?paidList.map(c=>`<div class="pay-hist-row"><div><div style="font-size:12px;font-weight:700">${c.first} ${c.last}</div><div style="font-size:10px;color:var(--gray)">${c.payDate}</div></div><div style="font-size:13px;font-weight:800;color:var(--green)">${fmtMoney(c.cost)}</div></div>`).join(''):`<div style="padding:16px 18px;font-size:12px;color:var(--gray)">История пока пуста</div>`;
+}
+
+function renderTeachers(){
+  document.getElementById('teachers-tbody').innerHTML=teachersData.map((t,i)=>`<tr><td><div style="display:flex;align-items:center;gap:8px"><div class="av ${getAv(i)}">${t.first[0]}${t.last[0]}</div><div style="font-weight:700">${t.first} ${t.last}</div></div></td><td>${t.subject}</td><td><a href="tel:${t.phone}" style="color:var(--blue);text-decoration:none">${t.phone}</a></td><td style="font-weight:700">${fmtMoney(t.salary)}</td><td>${t.days}</td><td><div style="display:flex;gap:4px"><a href="https://wa.me/${t.phone.replace(/\D/g,'')}" target="_blank" class="wa-btn">WhatsApp</a><button class="btn btn-ghost btn-sm" onclick="teachersData.splice(${i},1);save();renderTeachers()">✕</button></div></td></tr>`).join('');
+}
+
+function saveTeacher(){
+  const first=document.getElementById('t-first').value.trim();
+  const last=document.getElementById('t-last').value.trim();
+  if(!first||!last){toast('Введите имя','error');return;}
+  teachersData.push({first,last,subject:document.getElementById('t-subject').value,phone:document.getElementById('t-phone').value,salary:parseInt(document.getElementById('t-salary').value)||0,days:document.getElementById('t-days').value});
+  closeModal('modal-teacher');
+  ['t-first','t-last','t-subject','t-phone','t-salary','t-days'].forEach(id=>document.getElementById(id).value='');
+  save(); renderTeachers(); toast(`${first} ${last} добавлен(а)`,'success');
+}
+
+function renderDebts(){
+  const debtors=children.filter(c=>!c.paid);
+  document.getElementById('debts-count-badge').textContent=debtors.length+' должников';
+  const el=document.getElementById('debts-list');
+  if(!debtors.length){el.innerHTML=`<div style="padding:20px;text-align:center;color:var(--gray);font-size:13px">Все оплатили!</div>`;return;}
+  el.innerHTML=debtors.map(c=>{
+    const idx=children.indexOf(c);
+    return `<div class="debt-row"><div class="av ${getAv(idx)}">${ini(c)}</div><div class="debt-info"><div class="debt-name">${c.first} ${c.last}</div><div class="debt-sub">${c.parent||'—'} · ${c.phone||'—'}</div>${c.notes?`<div style="font-size:10px;color:var(--blue)">${c.notes}</div>`:''}</div><div class="debt-amount">${fmtMoney(c.cost)}</div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><a href="tel:${c.phone||''}" class="btn btn-outline btn-sm">Позвонить</a><a href="https://wa.me/${(c.phone||'').replace(/\D/g,'')}" target="_blank" class="wa-btn">WhatsApp</a><button class="btn btn-green btn-sm" onclick="togglePaid(${idx});renderDebts()">✓ Оплачено</button></div></div>`;
+  }).join('');
+}
+
+function renderReport(){
+  const now=new Date();
+  document.getElementById('report-title').textContent=`Отчёт за ${MONTHS_RU[now.getMonth()]} ${now.getFullYear()}`;
+  const paid=children.filter(c=>c.paid);
+  const collected=paid.reduce((s,c)=>s+(c.cost||0),0);
+  const plan=children.reduce((s,c)=>s+(c.cost||0),0);
+  const salaries=teachersData.reduce((s,t)=>s+(t.salary||0),0);
+  const profit=collected-salaries;
+  const wd=workdays(now.getMonth(),now.getFullYear()).length;
+  const totalVisits=children.reduce((s,c)=>s+countAtt(c,now.getMonth(),now.getFullYear()),0);
+  const maxVisits=children.length*wd;
+  const attPct=maxVisits?Math.round(totalVisits/maxVisits*100):0;
+  document.getElementById('report-rows').innerHTML=`<div class="report-row"><span>Детей всего</span><strong>${children.length}</strong></div><div class="report-row"><span>Рабочих дней</span><strong>${wd}</strong></div><div class="report-row"><span>Посещений факт</span><strong>${totalVisits} из ${maxVisits}</strong></div><div class="report-row"><span>Посещаемость</span><strong style="color:${attPct>=80?'var(--green)':attPct>=60?'#EF9F27':'var(--red)'}">${attPct}%</strong></div><div class="report-row" style="border-top:2px solid var(--gray-b)"><span>План выручки</span><strong>${fmtMoney(plan)}</strong></div><div class="report-row"><span>Собрано</span><strong style="color:var(--green)">${fmtMoney(collected)}</strong></div><div class="report-row"><span>Долги</span><strong style="color:var(--red)">−${fmtMoney(plan-collected)}</strong></div><div class="report-row"><span>Расходы (ФОТ)</span><strong>−${fmtMoney(salaries)}</strong></div><div class="report-row" style="background:var(--gray-l)"><span style="font-weight:800">Прибыль</span><strong style="color:${profit>=0?'var(--green)':'var(--red)'};font-size:15px">${fmtMoney(profit)}</strong></div>`;
+  const clubs={};
+  children.forEach(c=>{if(c.clubs)c.clubs.split(',').forEach(cl=>{const t=cl.trim();if(t)clubs[t]=(clubs[t]||0)+1;});});
+  const max=Math.max(...Object.values(clubs),1);
+  document.getElementById('clubs-report').innerHTML=Object.entries(clubs).sort((a,b)=>b[1]-a[1]).map(([name,cnt])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>${name}</span><span style="font-weight:800">${cnt} детей</span></div><div class="prog-wrap"><div class="prog-bar" style="width:${Math.round(cnt/max*100)}%;background:var(--red)"></div></div></div>`).join('')||'<div style="color:var(--gray);font-size:12px">Нет данных</div>';
+}
+
+function handleFile(file){if(!file)return;const ext=file.name.split('.').pop().toLowerCase();if(ext==='csv'){readCSV(file);}else{readXLSX(file);}}
+function handleDrop(e){e.preventDefault();document.getElementById('upload-zone').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)handleFile(f);}
+function readXLSX(file){const reader=new FileReader();reader.onload=function(e){try{const wb=XLSX.read(e.target.result,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];const data=XLSX.utils.sheet_to_json(ws,{header:1});processImportData(data,file.name);}catch(err){toast('Ошибка чтения файла','error');}};reader.readAsArrayBuffer(file);}
+function readCSV(file){const reader=new FileReader();reader.onload=function(e){const lines=e.target.result.split('\n').map(l=>l.split(',').map(c=>c.trim().replace(/^"|"$/g,'')));processImportData(lines,file.name);};reader.readAsText(file);}
+
+function processImportData(rows,fname){
+  if(rows.length<2){toast('Файл пустой','error');return;}
+  const dataRows=rows.slice(1).filter(r=>r.some(c=>c));
+  const statusMap={'активный':'active','пауза':'paused','приостановлен':'paused','выбыл':'left','active':'active','paused':'paused','left':'left'};
+  importData=dataRows.map(r=>({first:r[0]||'',last:r[1]||'',grade:r[2]||'',phone:r[3]||'',parent:r[4]||'',clubs:r[5]||'',cost:parseInt(r[6])||30000,paid:(r[7]||'').toLowerCase()==='да',payDate:r[8]||null,status:statusMap[(r[9]||'').toLowerCase().trim()]||'active',bday:r[10]||'',notes:r[11]||'',present:false,attendance:{}})).filter(c=>c.first&&c.last);
+  document.getElementById('import-preview-title').textContent=`Найдено ${importData.length} детей в файле «${fname}»`;
+  document.getElementById('import-tbody').innerHTML=importData.map(c=>`<tr><td>${c.first}</td><td>${c.last}</td><td>${c.grade}</td><td>${c.phone}</td><td>${c.clubs}</td><td>${fmtMoney(c.cost)}</td><td><span class="badge ${c.paid?'bg':'br'}">${c.paid?'Да':'Нет'}</span></td></tr>`).join('');
+  document.getElementById('import-preview').style.display='block';
+}
+
+function confirmImport(){
+  const cnt=importData.length;
+  children=[...children,...importData];
+  save(); importData=[];
+  document.getElementById('import-preview').style.display='none';
+  toast(`Импортировано ${cnt} детей`,'success');
+  show('children');
+}
+
+function loadSampleData(){
+  importData=[
+    {first:'Арман',last:'Сейткали',grade:'3А',phone:'+77012345678',parent:'Асель Сейткали',clubs:'Английский, Рисование',cost:46000,paid:true,status:'active',present:true,attendance:{},notes:''},
+    {first:'Дана',last:'Сейткали',grade:'2Б',phone:'+77012345678',parent:'Асель Сейткали',clubs:'Шахматы',cost:42000,paid:false,status:'active',present:true,attendance:{},notes:'Забирает бабушка'},
+    {first:'Мадина',last:'Ахметова',grade:'4В',phone:'+77023456789',parent:'Гульнара Ахметова',clubs:'Английский, Рисование',cost:46000,paid:true,status:'active',present:true,attendance:{},notes:''},
+    {first:'Тимур',last:'Нуров',grade:'3Б',phone:'+77054567890',parent:'Нурлан Нуров',clubs:'Робототехника',cost:40000,paid:true,status:'active',present:true,attendance:{},notes:''},
+    {first:'Зарина',last:'Касымова',grade:'2А',phone:'+77065678901',parent:'Айгуль Касымова',clubs:'Рисование',cost:36000,paid:false,status:'active',present:false,attendance:{},notes:'Аллергия на орехи'},
+    {first:'Алишер',last:'Бекенов',grade:'5А',phone:'+77076789012',parent:'Сания Бекенова',clubs:'Программирование, Шахматы',cost:52000,paid:true,status:'active',present:true,attendance:{},notes:''},
+    {first:'Айша',last:'Омарова',grade:'1В',phone:'+77087890123',parent:'Динара Омарова',clubs:'Рисование',cost:36000,paid:false,status:'active',present:false,attendance:{},notes:''},
+    {first:'Марат',last:'Жаксыбеков',grade:'4А',phone:'+77718901234',parent:'Болат Жаксыбеков',clubs:'Робототехника, Английский',cost:48000,paid:true,status:'active',present:true,attendance:{},notes:''}
+  ];
+  document.getElementById('import-preview-title').textContent=`Тестовые данные: ${importData.length} детей`;
+  document.getElementById('import-tbody').innerHTML=importData.map(c=>`<tr><td>${c.first}</td><td>${c.last}</td><td>${c.grade}</td><td>${c.phone}</td><td>${c.clubs}</td><td>${fmtMoney(c.cost)}</td><td><span class="badge ${c.paid?'bg':'br'}">${c.paid?'Да':'Нет'}</span></td></tr>`).join('');
+  document.getElementById('import-preview').style.display='block';
+}
+
+function renderParentHome(){
+  document.getElementById('p-children-list').innerHTML=children.slice(0,3).map((c,i)=>`<div style="background:var(--white);border:1.5px solid var(--gray-b);border-radius:var(--radius);padding:16px 18px;display:flex;align-items:center;gap:12px;margin-bottom:10px"><div class="av ${getAv(i)}" style="width:40px;height:40px;font-size:13px">${ini(c)}</div><div style="flex:1"><div style="font-size:14px;font-weight:800">${c.first} ${c.last}</div><div style="font-size:11px;color:var(--gray)">${c.clubs||'Без кружков'}</div></div><span class="badge ${c.paid?'bg':'br'}">${c.paid?'Оплачен':'Долг '+fmtMoney(c.cost)}</span></div>`).join('')||'<div style="color:var(--gray);font-size:13px">Нет данных</div>';
+}
+
+function renderParentAttendance(){
+  const now=new Date();
+  document.getElementById('p-att-content').innerHTML=children.slice(0,2).map(c=>{
+    const wd=workdays(now.getMonth(),now.getFullYear());
+    const att=getAtt(c,now.getMonth(),now.getFullYear());
+    const cnt=Object.values(att).filter(v=>v==='present').length;
+    const pct=wd.length?Math.round(cnt/wd.length*100):0;
+    return `<div class="card"><div class="card-header"><div class="card-title">${c.first} ${c.last} — ${MONTHS_RU[now.getMonth()]}</div><span class="badge ${pct>=80?'bg':pct>=60?'by':'br'}">${pct}%</span></div><div style="padding:14px 18px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px"><span style="color:var(--gray)">Посещений</span><span style="font-weight:800">${cnt} из ${wd.length}</span></div><div class="prog-wrap"><div class="prog-bar" style="width:${pct}%;background:${pct>=80?'var(--green)':pct>=60?'#EF9F27':'var(--red)'}"></div></div></div></div>`;
+  }).join('')||'<div style="color:var(--gray);font-size:13px">Нет данных</div>';
+}
+
+function renderParentPayment(){
+  document.getElementById('p-pay-content').innerHTML=children.slice(0,2).map(c=>`<div class="card"><div class="card-header"><div class="card-title">${c.first} — ${MONTHS_RU[new Date().getMonth()]}</div><span class="badge ${c.paid?'bg':'br'}">${c.paid?'Оплачен':'Долг'}</span></div><div class="report-row"><span>Продлёнка</span><strong style="color:${c.paid?'var(--green)':'var(--red)'}">30 000 ₸</strong></div><div class="report-row"><span>Кружки</span><strong style="color:${c.paid?'var(--green)':'var(--red)'}">${fmtMoney((c.cost||0)-30000)}</strong></div><div class="report-row" style="background:${c.paid?'var(--green-l)':'var(--red-l)'}"><span style="font-weight:800">Итого</span><strong style="color:${c.paid?'var(--green)':'var(--red)'};font-size:15px">${fmtMoney(c.cost)}</strong></div>${!c.paid?`<div style="padding:12px 18px"><button onclick="toast('Переход в Kaspi...','success')" style="width:100%;background:var(--red);color:#fff;border:none;border-radius:var(--radius-sm);padding:11px;font-family:Nunito,sans-serif;font-size:13px;font-weight:700;cursor:pointer">Оплатить через Kaspi</button></div>`:`<div style="padding:10px 18px;font-size:11px;color:var(--gray)">Оплачено ${c.payDate||''}</div>`}</div>`).join('')||'<div style="color:var(--gray);font-size:13px">Нет данных</div>';
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.className='toast '+type;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+const dNow=new Date();
+const daysRu=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const monthsShort=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+document.getElementById('current-date').textContent=`${daysRu[dNow.getDay()]}, ${dNow.getDate()} ${monthsShort[dNow.getMonth()]}`;
+load();
+renderDashboard();
+document.getElementById('badge-children').textContent=children.length;
+document.getElementById('badge-debts').textContent=children.filter(c=>!c.paid).length;
+loadFromSheets();
+</script>
+</body>
+</html>
